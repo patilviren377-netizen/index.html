@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#8e244f">
+<title>Viren & Vidhi | Our Love Quiz</title>
+<style>
+:root{--wine:#8e244f;--rose:#f7dce6;--cream:#fff9f6;--ink:#492536}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Georgia,'Times New Roman',serif;color:var(--ink);background:radial-gradient(circle at top,#fff 0,#ffeaf1 42%,#f8d7e3 100%);display:flex;align-items:center;justify-content:center;padding:20px}
+.card{width:min(100%,560px);background:rgba(255,249,246,.96);border:1px solid #efc4d3;border-radius:28px;padding:clamp(22px,5vw,38px);box-shadow:0 18px 55px #8e244f22;text-align:center;position:relative;overflow:hidden}
+.hearts{font-size:25px;letter-spacing:8px;color:#c34b76;margin-bottom:12px}
+h1{font-size:clamp(29px,7vw,42px);line-height:1.1;margin:8px 0;color:var(--wine)}
+.sub{font-family:Arial,sans-serif;color:#98677a;font-size:14px;letter-spacing:1px;margin:12px 0 24px}
+p{font-family:Arial,sans-serif;line-height:1.6}
+button{font-family:Arial,sans-serif;cursor:pointer}
+.primary{background:var(--wine);color:white;border:0;border-radius:999px;padding:14px 28px;font-size:16px;font-weight:700;box-shadow:0 7px 18px #8e244f33}
+.primary:active,.option:active{transform:scale(.98)}
+.progress-wrap{height:7px;background:#f1d5df;border-radius:99px;margin:18px 0 24px;overflow:hidden}
+.progress{height:100%;width:0;background:linear-gradient(90deg,#b83e70,#e58aaa);transition:width .3s}
+.meta{font:12px Arial,sans-serif;color:#a06c80;letter-spacing:1.5px;text-transform:uppercase}
+.question{font-size:clamp(22px,5vw,28px);line-height:1.3;margin:16px 0 22px;color:#68213f}
+.options{display:grid;gap:11px}
+.option{width:100%;text-align:left;border:1.5px solid #edc5d4;background:#fff;color:#633047;border-radius:15px;padding:15px 16px;font-size:15px;transition:.2s}
+.option:hover{background:#fff0f5;border-color:#c45a81}
+.option.selected{background:#fbe5ed;border-color:#a93664}
+.feedback{min-height:48px;margin:17px 0 5px;font:15px Arial,sans-serif;color:#8e244f}
+.hidden{display:none}
+.small{font:12px Arial,sans-serif;color:#a77b8c;margin-top:20px}
+.result-emoji{font-size:54px;margin:10px}
+.result{font-size:19px;color:#722344}
+.footer{font:12px Arial,sans-serif;color:#b18496;margin-top:22px}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="hearts">♥ ♥ ♥</div>
+  <section id="welcome">
+    <div class="meta">A little game made with love</div>
+    <h1>Viren <span style="color:#d66b91">&</span> Vidhi</h1>
+    <div class="sub">OUR LOVE QUIZ · 10 QUESTIONS</div>
+    <p>Let's see how well you remember our little story. Every moment matters, and every answer is special. ❤️</p>
+    <button class="primary" onclick="startQuiz()">Start the quiz ✨</button>
+    <div class="small">Made with love, just for you.</div>
+  </section>
+
+  <section id="quiz" class="hidden">
+    <div class="meta" id="counter">QUESTION 1 OF 10</div>
+    <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="primary hidden" id="next" onclick="nextQuestion()">Next ❤️</button>
+    <div class="small">Choose the answer that feels right.</div>
+  </section>
+
+  <section id="finish" class="hidden">
+    <div class="result-emoji">💗✨</div>
+    <div class="meta">THE END… BUT NEVER OUR STORY</div>
+    <h1>You're my favourite person.</h1>
+    <p class="result">No matter which options you picked, every little memory with you is special. Here's to more laughter, dreams, adventures and a lifetime of choosing each other.</p>
+    <p><strong>Happy New Year, Vidhi! ❤️</strong><br>Forever yours, Viren ♾️</p>
+    <button class="primary" onclick="restart()">Play again ↻</button>
+    <div class="footer">Viren ♥ Vidhi · Since 3 July 2022</div>
+  </section>
+</main>
+<script>
+const quiz = [
+ {q:"When did our relationship begin?",a:["3 July 2022","3 August 2022","3 June 2022","3 September 2022"],all:true},
+ {q:"Where did we first meet?",a:["PTC","At college","Through friends","Somewhere unexpected"],all:true},
+ {q:"What was our first conversation about?",a:["Studies","Movies","Music","Friends"],all:true},
+ {q:"What brought us closer in the beginning?",a:["Long conversations","Sharing secrets","Helping each other","Spending time together"],all:true},
+ {q:"What is the strongest part of our relationship?",a:["Trust and understanding","Love and care","Friendship and fun","Never giving up on each other"],all:true},
+ {q:"What can instantly make my day better?",a:["Your smile","A sweet message","Spending time with you","A surprise from you"],all:true},
+ {q:"What matters the most to me during an argument?",a:["Winning the argument","Proving who is right","Understanding each other","Staying silent"],all:true},
+ {q:"What is my biggest fear in our relationship?",a:["Losing you","Not understanding each other","Growing apart","Hurting you unintentionally"],all:true},
+ {q:"What do I want most from our future together?",a:["A peaceful and happy life together","Travelling the world together","Getting married and building a family","Achieving our dreams while staying together"],all:true},
+ {q:"What would I choose over everything else in life?",a:["Success and money","Fame and popularity","A life with you, filled with love and understanding","Travelling and adventures"],correct:2}
+];
+let current=0, chosen=[];
+const $=id=>document.getElementById(id);
+function startQuiz(){ $('welcome').classList.add('hidden'); $('quiz').classList.remove('hidden'); render(); }
+function render(){
+ const item=quiz[current]; $('counter').textContent=`QUESTION ${current+1} OF 10`;
+ $('progress').style.width=`${current*10}%`; $('question').textContent=item.q;
+ $('options').innerHTML=''; $('feedback').textContent=''; $('next').classList.add('hidden');
+ item.a.forEach((answer,i)=>{
+  const b=document.createElement('button'); b.className='option'; b.textContent=String.fromCharCode(65+i)+'. '+answer;
+  b.onclick=()=>choose(i); $('options').appendChild(b);
+ });
+}
+function choose(i){
+ if(chosen[current]!==undefined)return;
+ chosen[current]=i;
+ [...$('options').children].forEach((b,n)=>{b.disabled=true;if(n===i)b.classList.add('selected')});
+ if(current<9){$('feedback').textContent='Aww, lovely choice! ❤️';}
+ else if(i===quiz[current].correct){$('feedback').textContent='Correct! You know what matters most. ❤️';}
+ else{$('feedback').textContent='Not quite! The right answer is C — a life with love and understanding. 💗';}
+ $('progress').style.width=`${(current+1)*10}%`; $('next').textContent=current===9?'See our message 💌':'Next ❤️'; $('next').classList.remove('hidden');
+}
+function nextQuestion(){if(current<9){current++;render()}else{$('quiz').classList.add('hidden');$('finish').classList.remove('hidden')}}
+function restart(){current=0;chosen=[];$('finish').classList.add('hidden');$('quiz').classList.remove('hidden');render()}
+</script>
+</body>
+</html>
